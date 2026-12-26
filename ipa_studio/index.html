@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>VoxFormant — Türkçe IPA &amp; Formant Ses Stüdyosu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">VF</div>
+      <div>
+        <h1>VoxFormant — Türkçe IPA &amp; Formant Ses Stüdyosu</h1>
+        <p class="subtitle">VoxCPM2 48 kHz (6 gerçek Türkçe ses) · Doğrudan IPA Nöral (VITS) · Praat TD-PSOLA · Hafıza &amp; veri ihracı</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnLiveToggle" class="btn btn-live" aria-pressed="false">Canlı Sesi Başlat</button>
+      <button type="button" id="btnResetParams" class="btn btn-ghost">Sıfırla</button>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- SOL PANEL: Hazır Profiller + Anatomik Kas & Formant Kontrolleri -->
+    <aside class="panel controls-panel" aria-label="Ses profili ve kas kontrolleri">
+      <section class="card">
+        <div class="card-head">
+          <h2>Ses Profili</h2>
+          <button type="button" id="btnSavePreset" class="btn btn-xs">Profil Kaydet</button>
+        </div>
+        <div id="presetBar" class="preset-grid" role="group" aria-label="Hazır ses profilleri"></div>
+        <div id="customPresetBar" class="preset-grid custom-presets" aria-label="Özel ses profilleri"></div>
+      </section>
+
+      <section class="card">
+        <h2>Larenks &amp; Ses Kaynağı</h2>
+        <div class="slider-list">
+          <div class="slider-row">
+            <label for="sl_f0">Temel Perde (F0)</label>
+            <output id="out_f0" for="sl_f0">215 Hz</output>
+            <input type="range" id="sl_f0" data-param="f0" min="60" max="460" step="1" value="215">
+          </div>
+          <div class="slider-row">
+            <label for="sl_formantScale">Ses Yolu Boyu (Formant Ölçeği)</label>
+            <output id="out_formantScale" for="sl_formantScale">1.15×</output>
+            <input type="range" id="sl_formantScale" data-param="formantScale" min="0.72" max="1.60" step="0.01" value="1.15">
+          </div>
+          <div class="slider-row">
+            <label for="sl_larynxHeight">Larenks Yüksekliği</label>
+            <output id="out_larynxHeight" for="sl_larynxHeight">+0.15</output>
+            <input type="range" id="sl_larynxHeight" data-param="larynxHeight" min="-1" max="1" step="0.01" value="0.15">
+          </div>
+          <div class="slider-row">
+            <label for="sl_tenseness">Ses Teli Gerginliği</label>
+            <output id="out_tenseness" for="sl_tenseness">0.52</output>
+            <input type="range" id="sl_tenseness" data-param="tenseness" min="0.05" max="0.98" step="0.01" value="0.52">
+          </div>
+          <div class="slider-row">
+            <label for="sl_breathiness">Nefeslilik (Aspirasyon)</label>
+            <output id="out_breathiness" for="sl_breathiness">0.14</output>
+            <input type="range" id="sl_breathiness" data-param="breathiness" min="0" max="1" step="0.01" value="0.14">
+          </div>
+          <div class="slider-row">
+            <label for="sl_spectralTilt">Spektral Eğim (Yumuşaklık)</label>
+            <output id="out_spectralTilt" for="sl_spectralTilt">0.35</output>
+            <input type="range" id="sl_spectralTilt" data-param="spectralTilt" min="0" max="1" step="0.01" value="0.35">
+          </div>
+          <div class="slider-row">
+            <label for="sl_voicingGain">Seslendirme Gücü</label>
+            <output id="out_voicingGain" for="sl_voicingGain">1.00</output>
+            <input type="range" id="sl_voicingGain" data-param="voicingGain" min="0" max="1.4" step="0.01" value="1.0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_vibrato">Vibrato</label>
+            <output id="out_vibrato" for="sl_vibrato">0.14</output>
+            <input type="range" id="sl_vibrato" data-param="vibrato" min="0" max="1" step="0.01" value="0.14">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Farenks &amp; Ağız Kasları</h2>
+        <div class="slider-list">
+          <div class="slider-row">
+            <label for="sl_pharynx">Farenks Daralma / Genişleme</label>
+            <output id="out_pharynx" for="sl_pharynx">0.00</output>
+            <input type="range" id="sl_pharynx" data-param="pharynx" min="-1" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_tongueHeight">Dil Yüksekliği</label>
+            <output id="out_tongueHeight" for="sl_tongueHeight">0.00</output>
+            <input type="range" id="sl_tongueHeight" data-param="tongueHeight" min="-1" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_tongueFront">Dil Ön / Arka</label>
+            <output id="out_tongueFront" for="sl_tongueFront">0.00</output>
+            <input type="range" id="sl_tongueFront" data-param="tongueFront" min="-1" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_jaw">Çene Açıklığı</label>
+            <output id="out_jaw" for="sl_jaw">0.00</output>
+            <input type="range" id="sl_jaw" data-param="jaw" min="-1" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_lips">Dudak Yuvarlama / Yayma</label>
+            <output id="out_lips" for="sl_lips">0.00</output>
+            <input type="range" id="sl_lips" data-param="lips" min="-1" max="1" step="0.01" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_velum">Velum (Geniz / Nazalite)</label>
+            <output id="out_velum" for="sl_velum">0.00</output>
+            <input type="range" id="sl_velum" data-param="velum" min="0" max="1" step="0.01" value="0">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Doğrudan Formant Kaydırma (F1–F5)</h2>
+        <div class="slider-list">
+          <div class="slider-row">
+            <label for="sl_f1Offset">F1 Kaydırma</label>
+            <output id="out_f1Offset" for="sl_f1Offset">0 Hz</output>
+            <input type="range" id="sl_f1Offset" data-param="f1Offset" min="-250" max="300" step="5" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_f2Offset">F2 Kaydırma</label>
+            <output id="out_f2Offset" for="sl_f2Offset">0 Hz</output>
+            <input type="range" id="sl_f2Offset" data-param="f2Offset" min="-500" max="500" step="10" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_f3Offset">F3 Kaydırma</label>
+            <output id="out_f3Offset" for="sl_f3Offset">0 Hz</output>
+            <input type="range" id="sl_f3Offset" data-param="f3Offset" min="-600" max="600" step="10" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_f4Offset">F4 Kaydırma</label>
+            <output id="out_f4Offset" for="sl_f4Offset">0 Hz</output>
+            <input type="range" id="sl_f4Offset" data-param="f4Offset" min="-700" max="700" step="10" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_f5Offset">F5 Kaydırma</label>
+            <output id="out_f5Offset" for="sl_f5Offset">0 Hz</output>
+            <input type="range" id="sl_f5Offset" data-param="f5Offset" min="-800" max="800" step="10" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_bwScale">Bant Genişliği Ölçeği</label>
+            <output id="out_bwScale" for="sl_bwScale">1.00×</output>
+            <input type="range" id="sl_bwScale" data-param="bwScale" min="0.5" max="2.0" step="0.02" value="1.0">
+          </div>
+          <div class="slider-row">
+            <label for="sl_rate">Konuşma Hızı</label>
+            <output id="out_rate" for="sl_rate">1.00×</output>
+            <input type="range" id="sl_rate" data-param="rate" min="0.55" max="1.80" step="0.02" value="1.0">
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ORTA PANEL: İnteraktif Anatomik Ses Yolu + F2xF1 Dörtgeni + Spektrum -->
+    <section class="panel center-panel" aria-label="Anatomik ses yolu ve formant grafikleri">
+      <div class="card tract-card">
+        <div class="card-head">
+          <h2>Ses Yolu (Sagittal) — Sürükleyerek Konuştur</h2>
+          <span id="activePhonemeBadge" class="badge">/a/ · Açık merkezi ünlü</span>
+        </div>
+        <div class="canvas-wrap tract-wrap">
+          <canvas id="tractCanvas" width="620" height="390"></canvas>
+        </div>
+        <p class="hint">İpucu: Ağız içindeki dil noktasını sürükleyin; yukarıda sağda <strong>velum</strong> (geniz), aşağıda <strong>larenks</strong>, solda <strong>dudak</strong> kontrol edilir.</p>
+      </div>
+
+      <div class="dual-viz">
+        <div class="card">
+          <div class="card-head">
+            <h2>F2 × F1 Ünlü Dörtgeni</h2>
+            <span class="mini-note">Ters eksen (IPA)</span>
+          </div>
+          <div class="canvas-wrap square-wrap">
+            <canvas id="vowelCanvas" width="320" height="250"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Canlı Formant Spektrumu</h2>
+            <span id="liveHzReadout" class="mini-note">F1–F5</span>
+          </div>
+          <div class="canvas-wrap square-wrap">
+            <canvas id="spectrumCanvas" width="340" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card readout-card">
+        <h2>Aktif Fonemin Etkin Formant Değerleri</h2>
+        <div class="formant-pills" id="formantReadout">
+          <div class="fpill"><span>F0</span><strong>215 Hz</strong></div>
+          <div class="fpill"><span>F1</span><strong>760 Hz</strong></div>
+          <div class="fpill"><span>F2</span><strong>1260 Hz</strong></div>
+          <div class="fpill"><span>F3</span><strong>2540 Hz</strong></div>
+          <div class="fpill"><span>F4</span><strong>3450 Hz</strong></div>
+          <div class="fpill"><span>F5</span><strong>4350 Hz</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ PANEL: Türkçe IPA Tuş Takımı + Uzun Metin -> IPA -> Sentez + İhraç -->
+    <section class="panel right-panel" aria-label="IPA klavyesi ve metin sentezi">
+      <div class="card">
+        <div class="card-head">
+          <h2>IPA Tuş Takımı</h2>
+          <div class="head-controls">
+            <select id="ipaKeyMode" class="select-input" aria-label="IPA klavye seti">
+              <option value="tr" selected>Türkçe (Öncelikli)</option>
+              <option value="lang">Seçili Dil</option>
+              <option value="all">Tüm IPA (Evrensel)</option>
+            </select>
+            <label class="inline-check">
+              <input type="checkbox" id="chkAppendIpa" checked>
+              <span>Ekle</span>
+            </label>
+          </div>
+        </div>
+        <div class="carrier-bar" role="group" aria-label="Ünsüzler için bağlı ünlü seçici">
+          <div class="carrier-top">
+            <span class="field-label inline-lbl">Bağlı Ünlü:</span>
+            <div id="carrierPills" class="carrier-pills">
+              <button type="button" class="carrier-pill active" data-carrier="a">a</button>
+              <button type="button" class="carrier-pill" data-carrier="e">e</button>
+              <button type="button" class="carrier-pill" data-carrier="ɯ">ı</button>
+              <button type="button" class="carrier-pill" data-carrier="i">i</button>
+              <button type="button" class="carrier-pill" data-carrier="o">o</button>
+              <button type="button" class="carrier-pill" data-carrier="œ">ö</button>
+              <button type="button" class="carrier-pill" data-carrier="u">u</button>
+              <button type="button" class="carrier-pill" data-carrier="y">ü</button>
+            </div>
+          </div>
+          <div class="carrier-opts">
+            <select id="syllableFrameSelect" class="select-input" aria-label="Hece çerçevesi">
+              <option value="vcv" selected>V·C·V (a·p·a)</option>
+              <option value="cv">C·V (p·a)</option>
+              <option value="vc">V·C (a·p)</option>
+            </select>
+            <select id="keyAudioMode" class="select-input" aria-label="Tuş ses motoru">
+              <option value="ipa_vits" selected>Tuş: Doğrudan IPA Nöral (Anlık)</option>
+              <option value="neural">Tuş: VoxCPM2 48 kHz (Önbellekli)</option>
+              <option value="klatt">Tuş: Klatt Lab (0 ms)</option>
+            </select>
+          </div>
+          <p class="carrier-hint">Ünsüzler tek başına değil, seçili bağlı ünlüyle eklemlenerek çalınır (örn. a·p·a).</p>
+        </div>
+
+        <div class="ipa-section-label">Ünlüler</div>
+        <div id="vowelKeys" class="ipa-grid"></div>
+        <div id="consonantGroups"></div>
+      </div>
+
+      <div class="card composer-card">
+        <div class="card-head">
+          <h2>Düz Yazı → IPA → Uzun Ses Üretimi</h2>
+          <input type="text" id="recName" class="text-input compact" placeholder="Kayıt adı (opsiyonel)">
+        </div>
+
+        <div class="lang-row engine-row">
+          <label class="field-label inline-lbl" for="engineSelect">Ses Motoru:</label>
+          <select id="engineSelect" class="select-input" aria-label="Ses sentez motoru">
+            <option value="neural" selected>VoxCPM2 48 kHz + Praat (En Doğal)</option>
+            <option value="ipa_vits">Doğrudan IPA Nöral (VITS + Praat · Anlık)</option>
+            <option value="klatt">Anlık IPA Lab (Klatt — Tarayıcı İçi)</option>
+          </select>
+          <label class="field-label inline-lbl" for="emotionSelect">Duygu:</label>
+          <select id="emotionSelect" class="select-input" aria-label="Konuşma duygusu">
+            <option value="dogal" selected>Doğal</option>
+            <option value="fisilti">Fısıltı</option>
+            <option value="heyecanli">Heyecanlı</option>
+            <option value="vurgulu">Vurgulu</option>
+            <option value="bagir">Bağırma</option>
+            <option value="uzgun">Üzgün</option>
+          </select>
+          <label class="field-label inline-lbl" for="qualitySelect">Kalite:</label>
+          <select id="qualitySelect" class="select-input" aria-label="Üretim kalitesi">
+            <option value="8">Hızlı (8)</option>
+            <option value="12" selected>Dengeli (12)</option>
+            <option value="16">Stüdyo (16)</option>
+          </select>
+        </div>
+
+        <div class="lang-row">
+          <label class="field-label inline-lbl" for="langSelect">Dil (Öncelik Türkçe):</label>
+          <select id="langSelect" class="select-input" aria-label="Metin dili"></select>
+          <button type="button" id="btnSampleText" class="btn btn-xs btn-ghost">Örnek Metin</button>
+        </div>
+
+        <label class="field-label" for="plainTextInput">Düz Yazı (uzun metin yapıştırabilirsiniz)</label>
+        <textarea id="plainTextInput" rows="4" placeholder="Örn: Merhaba dünya! Saat 14:30'da %40 artışla kâğıt, ağaç, çocuk, şehir ve gölge konuştuk?">Merhaba dünya! Bugün saat 14:30'da %40 artışla kâğıt, ağaç, çocuk, şehir ve gölge konuştuk?</textarea>
+
+        <div class="btn-row">
+          <button type="button" id="btnToIpa" class="btn btn-secondary">IPA'ya Çevir</button>
+          <button type="button" id="btnClearIpa" class="btn btn-ghost">Temizle</button>
+          <button type="button" id="btnSynthesize" class="btn btn-primary">Sesi Üret &amp; Çal</button>
+        </div>
+
+        <label class="field-label" for="ipaTextInput">IPA Transkripsiyonu (düzenlenebilir)</label>
+        <textarea id="ipaTextInput" rows="3" class="ipa-textarea" spellcheck="false" placeholder="mɛɾhaba dynjaː..."></textarea>
+
+        <div class="progress-wrap" hidden id="progressWrap">
+          <label for="synthProgress" id="progressLabel">Sentezleniyor...</label>
+          <progress id="synthProgress" max="100" value="0">0%</progress>
+        </div>
+
+        <div id="karaokeStrip" class="karaoke-strip" aria-live="polite"></div>
+
+        <div class="audio-bar">
+          <audio id="audioPlayer" controls preload="metadata"></audio>
+          <div id="synthStatus" class="status-line">Hazır.</div>
+        </div>
+
+        <div class="btn-row export-row">
+          <button type="button" id="btnSaveMemory" class="btn btn-secondary" disabled>Hafızaya Kaydet</button>
+          <button type="button" id="btnDlWav" class="btn btn-ghost" disabled>WAV İndir</button>
+          <button type="button" id="btnDlJson" class="btn btn-ghost" disabled>JSON Data</button>
+          <button type="button" id="btnDlCsv" class="btn btn-ghost" disabled>CSV Data</button>
+          <button type="button" id="btnSaveDisk" class="btn btn-ghost" disabled>Diske Kaydet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALT TAM GENİŞLİK: Hafıza Tablosu -->
+    <section class="panel memory-panel" aria-label="Kayıt hafızası">
+      <div class="card">
+        <div class="card-head">
+          <h2>Ses &amp; Formant Hafızası</h2>
+          <span id="memoryCount" class="mini-note">0 kayıt</span>
+        </div>
+        <div class="table-wrap">
+          <table class="memory-table">
+            <thead>
+              <tr>
+                <th scope="col">Ad</th>
+                <th scope="col">Profil</th>
+                <th scope="col">Süre</th>
+                <th scope="col">F0</th>
+                <th scope="col">F1 / F2 / F3</th>
+                <th scope="col">Tarih</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="memoryTableBody">
+              <tr><td colspan="7" class="empty-cell">Henüz kayıt yok. Sesi üretip "Hafızaya Kaydet" butonuna basın.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailDialogTitle">
+    <div class="dialog-head">
+      <h2 id="detailDialogTitle">Akustik Veri Detayı</h2>
+      <button type="button" id="btnCloseDialog" class="btn btn-ghost btn-xs">Kapat</button>
+    </div>
+    <div id="detailDialogBody" class="dialog-body"></div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

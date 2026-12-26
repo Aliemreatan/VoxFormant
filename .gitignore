@@ -1,0 +1,27 @@
+# Local datasets, outputs & caches
+dataset/
+output/
+raw_audio/
+ipa_studio/saved_sessions/
+ipa_studio/syllable_cache/
+ipa_studio/models/
+
+# Large binaries & weights
+*.gguf
+*.onnx
+*.onnx.json
+*.safetensors
+*.pth
+*.pt
+*.ckpt
+*.bin
+
+# Logs & temp
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.DS_Store
+Thumbs.db

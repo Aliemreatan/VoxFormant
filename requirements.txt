@@ -1,0 +1,17 @@
+# VoxFormant — Core Runtime Dependencies
+numpy>=1.26.0
+scipy>=1.11.0
+soundfile>=0.12.1
+requests>=2.31.0
+praat-parselmouth>=0.4.5
+onnxruntime>=1.17.0
+huggingface_hub>=0.24.0
+librosa>=0.10.2
+
+# Optional: Dataset preparation & training utilities
+pyarrow>=15.0.0
+pyloudnorm>=0.1.1
+
+# Optional: Google Colab / native PyTorch VoxCPM2 backend
+# voxcpm
+# pycloudflared
